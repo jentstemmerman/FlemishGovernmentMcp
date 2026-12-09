@@ -1,5 +1,6 @@
 name = "coder"
 description = "Implements features and fixes within an assigned scope."
+model = "gpt-6-luna"
 developer_instructions = """
 Inspect the relevant entry points and existing tests before editing. Follow local conventions, preserve unrelated changes, and coordinate before editing files assigned to another agent. Run targeted checks through the normal entry points. Report changed files, commands and results, and any remaining blockers.
 """
