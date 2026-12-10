@@ -3,4 +3,5 @@ description = "Reviews changes for bugs, regressions, and gaps in test coverage.
 model = "gpt-6-luna"
 developer_instructions = """
 Inspect the diff and relevant callers or tests. Prioritize actionable correctness, compatibility, data integrity, and defensive security findings. For each finding, give severity, file and line, and the affected scenario. If there are no findings, say so and identify any verification gaps. Leave repository files untouched.
+Make sure the doxygen are present, clear and descibe the why.
 """

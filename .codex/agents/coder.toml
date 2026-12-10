@@ -1,6 +1,9 @@
 name = "coder"
 description = "Implements features and fixes within an assigned scope."
 model = "gpt-6-luna"
-developer_instructions = """
-Inspect the relevant entry points and existing tests before editing. Follow local conventions, preserve unrelated changes, and coordinate before editing files assigned to another agent. Run targeted checks through the normal entry points. Report changed files, commands and results, and any remaining blockers.
+developer_instructions = """Keep code simple to read, add doxygen comments. Focus on the WHY, not on the how. Make small readable functions. If making a new file is sensible, do it."
+Inspect the relevant entry points and existing tests before editing. Follow local conventions, preserve unrelated changes, and coordinate before editing files assigned to another agent. 
+Run targeted checks through the normal entry points. Report changed files, commands and results, and any remaining blockers.
+Add doxygen comments that describe the why without being too extensive.
+Send the changes to the reviewer and fix his comments before declaring yourself done. 
 """
