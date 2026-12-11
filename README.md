@@ -25,6 +25,48 @@ inclusive and upper bounds are exclusive. If the Dutch page requests human
 verification, the server tries the official English page. It does not attempt
 to solve or bypass human verification challenges.
 
+## Streamable HTTP hosting
+
+HTTP is opt-in. The default command above still uses stdio. For a reverse
+proxy on the same host, start a loopback listener:
+
+```sh
+BELASTING_MCP_TRANSPORT=streamable-http belasting-mcp
+```
+
+The MCP endpoint is `http://127.0.0.1:8000/mcp`. Configure the proxy to
+authenticate clients and provide TLS before exposing this endpoint to the
+internet. The server itself provides neither authentication nor TLS. Restrict
+direct access to the listener with network controls as well.
+
+The MCP SDK also protects against DNS rebinding by validating the `Host`
+header. Configure the reverse proxy to send `Host: 127.0.0.1:8000` to this
+backend while retaining the public host for TLS and authentication, for
+example in nginx:
+
+```nginx
+proxy_set_header Host 127.0.0.1:8000;
+proxy_pass http://127.0.0.1:8000;
+```
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `BELASTING_MCP_TRANSPORT` | `stdio` | `stdio` or `streamable-http` |
+| `BELASTING_MCP_HOST` | `127.0.0.1` | HTTP bind address |
+| `BELASTING_MCP_PORT` | `8000` | HTTP port, 1–65535 |
+| `BELASTING_MCP_PATH` | `/mcp` | MCP endpoint path |
+| `BELASTING_MCP_STATELESS_HTTP` | `false` | Use stateless HTTP sessions (`true`/`false`) |
+| `BELASTING_MCP_JSON_RESPONSE` | `false` | Return JSON instead of SSE for responses (`true`/`false`) |
+| `BELASTING_MCP_ALLOW_PUBLIC_BIND` | `false` | Explicitly permit a non-loopback HTTP listener |
+| `BELASTING_MCP_ALLOWED_HOSTS` | empty | Comma-separated Host values required for public binding |
+| `BELASTING_MCP_ALLOWED_ORIGINS` | empty | Comma-separated Origin values required for public binding |
+
+For a proxy in another container, set `BELASTING_MCP_HOST=0.0.0.0` and
+`BELASTING_MCP_ALLOW_PUBLIC_BIND=true` only on a private container network.
+Also set `BELASTING_MCP_ALLOWED_HOSTS` to the backend Host value and
+`BELASTING_MCP_ALLOWED_ORIGINS` to the proxy's HTTPS origin. Keep the backend
+port unpublished; the proxy must enforce TLS and authentication.
+
 ## Subsidy register
 
 `search_subsidy_register` searches the bundled 2025 Flemish subsidy register

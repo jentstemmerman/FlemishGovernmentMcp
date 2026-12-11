@@ -23,9 +23,28 @@ Test the installed executable rather than importing the implementation directly.
 
 Verify MCP initialization.
 
+For stdio integration, launch the installed executable with a sanitized
+environment: remove all `BELASTING_MCP_*` variables unless the test explicitly
+sets them, keep JSON-RPC stdout and diagnostics stderr as separate pipes, send
+a newline-delimited initialize request directly, and wait for a bounded
+stdout response with a readiness poll. On timeout, capture the child exit
+code and stderr before classifying the result. Do not rely only on a client
+wrapper timeout, since that can hide an inherited environment or framing
+problem and falsely report an application failure.
+
 Verify tool discovery and advertised input schemas.
 
 Verify successful tool calls over the stdio transport.
+
+Verify Streamable HTTP over a live IPv4 listener and, when supported by the
+runtime, a live IPv6 loopback listener. Verify the reverse-proxy deployment
+path with an actual proxy or equivalent forwarded request, including the
+configured Host header, Origin validation, TLS/authentication boundary, and
+the documented loopback/public-bind settings. If the environment prevents
+opening sockets, explicitly ask the coordinating agent for permission to run
+the socket checks with an escalated/sandbox-approved command. Do not report
+the checks as BLOCKED until that permission has been requested and either
+granted or denied; never treat mocked transport tests as sufficient.
 
 Verify that logging does not interfere with JSON-RPC communication.
 

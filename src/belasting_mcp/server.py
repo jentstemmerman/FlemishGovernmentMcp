@@ -1,10 +1,12 @@
 """MCP server for official Belgian tax information."""
 
 import asyncio
+import os
 from typing import Annotated
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import BaseModel, Field
 
 from .tax_rates import TaxRatesError, lookup_income_tax_rates
@@ -208,12 +210,67 @@ async def research_subsidy_recipient(
     return await asyncio.to_thread(research_recipient, kbo_number, name, municipality)
 
 
-## @brief Start the stdio transport used by local MCP clients.
-## @details Stdio keeps the package usable as a launched MCP server without
-## introducing an unauthenticated network listener.
+## @brief Parse an explicit HTTP boolean setting.
+## @details Reject typos so deployment settings cannot silently change behavior.
+def _http_bool(name: str) -> bool:
+    value = os.getenv(name, "false").lower()
+    if value not in {"true", "false"}:
+        raise ValueError(f"{name} must be true or false")
+    return value == "true"
+
+
+## @brief Read a comma-separated security allowlist.
+## @details Public listeners must declare their expected Host and Origin values.
+def _http_allowlist(name: str) -> list[str]:
+    return [item.strip() for item in os.getenv(name, "").split(",") if item.strip()]
+
+
+## @brief Start the selected MCP transport.
+## @details Loopback is the safe default; public binding requires an explicit
+## opt-in because this server has no built-in authentication or TLS.
 def main() -> None:
-    """Start the server over stdio for local MCP clients."""
-    mcp.run(transport="stdio")
+    """Start the server using its configured transport."""
+    transport = os.getenv("BELASTING_MCP_TRANSPORT", "stdio")
+    if transport == "stdio":
+        mcp.run(transport="stdio")
+        return
+    if transport != "streamable-http":
+        raise ValueError("BELASTING_MCP_TRANSPORT must be stdio or streamable-http")
+
+    host = os.getenv("BELASTING_MCP_HOST", "127.0.0.1")
+    if host not in {"127.0.0.1", "::1", "localhost"} and not _http_bool("BELASTING_MCP_ALLOW_PUBLIC_BIND"):
+        raise ValueError("Non-loopback HTTP binding requires BELASTING_MCP_ALLOW_PUBLIC_BIND=true")
+    port = int(os.getenv("BELASTING_MCP_PORT", "8000"))
+    if not 1 <= port <= 65535:
+        raise ValueError("BELASTING_MCP_PORT must be between 1 and 65535")
+    path = os.getenv("BELASTING_MCP_PATH", "/mcp")
+    if not path.startswith("/") or path.startswith("//") or "?" in path or "#" in path:
+        raise ValueError("BELASTING_MCP_PATH must be an absolute URL path")
+    public_bind = _http_bool("BELASTING_MCP_ALLOW_PUBLIC_BIND")
+    if public_bind:
+        allowed_hosts = _http_allowlist("BELASTING_MCP_ALLOWED_HOSTS")
+        allowed_origins = _http_allowlist("BELASTING_MCP_ALLOWED_ORIGINS")
+        if not allowed_hosts or not allowed_origins:
+            raise ValueError(
+                "Public HTTP binding requires BELASTING_MCP_ALLOWED_HOSTS and "
+                "BELASTING_MCP_ALLOWED_ORIGINS"
+            )
+    else:
+        host_for_url = f"[{host}]" if ":" in host and not host.startswith("[") else host
+        allowed_hosts = list(dict.fromkeys([host, host_for_url, f"{host_for_url}:{port}"]))
+        allowed_origins = []
+    mcp.run(
+        transport="streamable-http",
+        host=host,
+        port=port,
+        streamable_http_path=path,
+        stateless_http=_http_bool("BELASTING_MCP_STATELESS_HTTP"),
+        json_response=_http_bool("BELASTING_MCP_JSON_RESPONSE"),
+        transport_security=TransportSecuritySettings(
+            allowed_hosts=allowed_hosts,
+            allowed_origins=allowed_origins,
+        ),
+    )
 
 
 if __name__ == "__main__":
