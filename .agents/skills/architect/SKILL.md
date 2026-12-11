@@ -3,14 +3,15 @@ name: architect
 description: Explicitly delegate a request to the project's custom architect subagent.
 ---
 
-Use Codex's native subagent spawning tool to start a separate thread with the
-custom agent type `architect` from `.codex/agents/architect.toml`. Select the type
-by name and let Codex load its configuration.
+When this skill is invoked, the orchestrating Codex session should start the
+custom agent type `architect` from `.codex/agents/architect.toml` and forward
+the user's request plus relevant project context, constraints, files, and
+acceptance criteria.
 
-Forward the request following `$architect` and the relevant project context,
-including applicable constraints, decisions, files, and acceptance criteria.
-Wait for the subagent to finish and relay its findings or implementation
-results, including any blockers or verification gaps it reports.
+The delegated `architect` agent performs the design work directly. It must not
+spawn another architect or delegate this skill again. It should return the
+proposed architecture, tradeoffs, implementation sequence, acceptance
+criteria, and verification gaps without editing repository files unless
+explicitly asked.
 
-If spawning this custom type is unavailable or fails, report the blocker.
-Do not substitute a generic agent or perform the role in the main thread.
+If the orchestrating session cannot start the custom type, report that blocker.
