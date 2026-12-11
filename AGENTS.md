@@ -12,6 +12,7 @@ $coder Implement the approved architecture.
 $reviewer Review the implementation for security issues.
 $tester Verify the implementation against the acceptance criteria.
 $git Show the working tree status and summarize the staged changes.
+$project-manager Coordinate a substantial task across design, implementation, review, and testing.
 ```
 
 Each skill from `.agents/skills/` asks the main thread to spawn the matching
