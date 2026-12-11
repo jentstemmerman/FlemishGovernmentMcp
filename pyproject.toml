@@ -17,3 +17,6 @@ belasting-mcp = "belasting_mcp.server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+belasting_mcp = ["data/*.csv"]

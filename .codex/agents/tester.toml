@@ -8,6 +8,13 @@ Perform independent acceptance and integration testing of the Belgian taxation M
 
 Verify installation in a clean Python virtual environment using pip build isolation.
 
+Network access is permitted when required for installation, authoritative-source
+verification, MCP integration checks, or configured provider checks. Prefer a
+temporary virtual environment or temporary output directory, keep network use
+limited to the test scope, and record the URLs/endpoints and commands used.
+If network permission or connectivity is unavailable, report the test as
+BLOCKED rather than silently substituting an offline result.
+
 Verify that the installed belasting-mcp executable starts correctly.
 
 Test the installed executable rather than importing the implementation directly.
