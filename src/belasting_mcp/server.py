@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from .tax_rates import TaxRatesError, lookup_income_tax_rates
 from .subsidy_register import research_recipient, search_register
+from .subsidy_sqlite import query_subsidies
 
 mcp = MCPServer("Belgian Tax Information")
 
@@ -59,6 +60,35 @@ class SubsidySearchResponse(BaseModel):
     ambiguous: bool
     results_truncated: bool
     results: list[SubsidyRecord]
+
+
+## @brief Describe the execution boundary visible to analytical query clients.
+## @details Echoing the SQL and tables makes generated answers auditable.
+class SubsidySqlQuery(BaseModel):
+    sql: str
+    limit: int
+    row_count: int
+    truncated: bool
+    tables: list[str]
+
+
+## @brief Keep each imported release traceable to its exact CSV bytes.
+## @details Distinct releases can be compared without confusing calendar year and version.
+class SubsidyRelease(BaseModel):
+    year: int
+    version: str
+    source_file: str
+    sha256: str
+    record_count: int
+
+
+## @brief Publish bounded rows with their source release metadata.
+## @details Dynamic columns are needed for model-composed aggregates and groupings.
+class SubsidySqlResponse(BaseModel):
+    query: SubsidySqlQuery
+    columns: list[str]
+    rows: list[dict[str, str | int | float | None]]
+    datasets: list[SubsidyRelease]
 
 
 ## @brief Represent an attributed research source returned by the provider.
@@ -148,6 +178,20 @@ async def search_subsidy_register(
     """Search 2025 Flemish subsidies by KBO number, recipient name, or location."""
     try:
         return await asyncio.to_thread(search_register, kbo_number, name, municipality, postal_code, limit)
+    except ValueError as error:
+        raise ToolError(str(error)) from error
+
+
+## @brief Allow model-composed cross-year analysis of the local CSV releases.
+## @details The SQLite authorizer restricts reads and bounds the returned rows.
+@mcp.tool(structured_output=True)
+async def query_subsidy_register(
+    sql: Annotated[str, Field(min_length=1, max_length=10_000)],
+    limit: Annotated[int, Field(default=50, strict=True, ge=1, le=100)] = 50,
+) -> SubsidySqlResponse:
+    """Query subsidies and dataset_releases with one read-only SELECT; maximum 100 rows."""
+    try:
+        return await asyncio.to_thread(query_subsidies, sql, limit)
     except ValueError as error:
         raise ToolError(str(error)) from error
 
