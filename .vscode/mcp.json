@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "belasting-mcp": {
+      "command": "${workspaceFolder}/.venv/bin/belasting-mcp",
+      "type": "stdio"
+    }
+  }
+}

@@ -5,11 +5,100 @@ from typing import Annotated
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
-from pydantic import Field
+from pydantic import BaseModel, Field
 
 from .tax_rates import TaxRatesError, lookup_income_tax_rates
+from .subsidy_register import research_recipient, search_register
 
 mcp = MCPServer("Belgian Tax Information")
+
+
+## @brief Describe one register award without losing its distinct source fields.
+## @details Concrete types let MCP publish the complete record schema to clients.
+class SubsidyRecord(BaseModel):
+    policy_domain: str
+    theme: str
+    subtheme: str
+    provider: str
+    kbo_number: str
+    establishment: str
+    recipient_name: str
+    postal_code: str
+    municipality: str
+    country: str
+    year: int
+    awarded_amount_eur: int
+    paid_amount_eur: int
+
+
+## @brief Describe the source and version behind a subsidy search result.
+## @details Clients need this provenance to interpret the register's coverage.
+class SubsidyDataset(BaseModel):
+    name: str
+    version: str
+    record_count: int
+    source_file: str
+
+
+## @brief Describe which filters and matching rule produced a search.
+## @details Echoing normalized filters makes exact KBO precedence visible.
+class SubsidyQuery(BaseModel):
+    match_type: str
+    kbo_number: str | None
+    name: str | None
+    municipality: str | None
+    postal_code: str | None
+
+
+## @brief Publish the full structured result of a local subsidy search.
+## @details Explicit nested models avoid MCP's unsupported untyped dict schema.
+class SubsidySearchResponse(BaseModel):
+    dataset: SubsidyDataset
+    query: SubsidyQuery
+    total_matches: int
+    ambiguous: bool
+    results_truncated: bool
+    results: list[SubsidyRecord]
+
+
+## @brief Represent an attributed research source returned by the provider.
+## @details Separate citation metadata supports traceable client-side findings.
+class ResearchCitation(BaseModel):
+    url: str
+    title: str
+
+
+## @brief Represent one bounded research statement and its evidence context.
+## @details Keeping attribution and uncertainty typed preserves cautious reporting.
+class ResearchItem(BaseModel):
+    text: str
+    category: str
+    status: str
+    uncertainty: str
+    citation_url: str
+    attribution: str
+
+
+## @brief Describe the provider's retrieval outcome and timestamp.
+## @details The timestamp is absent on failure and populated after successful retrieval.
+class ResearchRetrieval(BaseModel):
+    status: str
+    retrieved_at: str | None
+
+
+## @brief Publish the stable shape returned by optional recipient research.
+## @details Explicit item lists let MCP serialize every supported research field.
+class SubsidyResearchResponse(BaseModel):
+    provider: str | None
+    identity_confidence: str
+    identity_match_basis: str
+    activities: list[ResearchItem]
+    positive_findings: list[ResearchItem]
+    critical_findings: list[ResearchItem]
+    incident_findings: list[ResearchItem]
+    citations: list[ResearchCitation]
+    retrieval: ResearchRetrieval
+    uncertainty: str
 
 
 ## @brief Adapt the source lookup to the MCP tool contract.
@@ -44,6 +133,35 @@ async def get_income_tax_brackets(
         "basic_tax_free_amount": rates["basic_tax_free_amount"],
         "source_url": rates["source_url"],
     }
+
+
+## @brief Expose the bundled register as a bounded, read-only MCP search.
+## @details Local data avoids external lookups and preserves exact KBO precedence.
+@mcp.tool(structured_output=True)
+async def search_subsidy_register(
+    kbo_number: Annotated[str | None, Field(default=None, max_length=32)] = None,
+    name: Annotated[str | None, Field(default=None, max_length=200)] = None,
+    municipality: Annotated[str | None, Field(default=None, max_length=100)] = None,
+    postal_code: Annotated[str | None, Field(default=None, max_length=16)] = None,
+    limit: Annotated[int, Field(default=25, strict=True, ge=1, le=100)] = 25,
+) -> SubsidySearchResponse:
+    """Search 2025 Flemish subsidies by KBO number, recipient name, or location."""
+    try:
+        return await asyncio.to_thread(search_register, kbo_number, name, municipality, postal_code, limit)
+    except ValueError as error:
+        raise ToolError(str(error)) from error
+
+
+## @brief Offer external recipient research only when explicitly called by the client.
+## @details The provider contract accepts JSON APIs and never scrapes search result pages.
+@mcp.tool(structured_output=True)
+async def research_subsidy_recipient(
+    kbo_number: Annotated[str | None, Field(default=None, max_length=32)] = None,
+    name: Annotated[str | None, Field(default=None, max_length=200)] = None,
+    municipality: Annotated[str | None, Field(default=None, max_length=100)] = None,
+) -> SubsidyResearchResponse:
+    """Research a subsidy recipient through an optional configured HTTP JSON provider."""
+    return await asyncio.to_thread(research_recipient, kbo_number, name, municipality)
 
 
 ## @brief Start the stdio transport used by local MCP clients.

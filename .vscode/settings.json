@@ -1,0 +1,8 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^cd /home/jents/BelastingMcp && source \\.venv/bin/activate && python -c \"from belasting_mcp\\.subsidy_register import search_register; results = search_register\\(kbo_number=None, name=None, municipality='Antwerpen', postal_code=None, limit=3\\); print\\(f'Found \\{results\\[\\\\\"total_matches\\\\\"\\]\\} matches'\\); print\\(f'Ambiguous: \\{results\\[\\\\\"ambiguous\\\\\"\\]\\}'\\)\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}
