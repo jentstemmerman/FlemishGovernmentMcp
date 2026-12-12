@@ -16,9 +16,7 @@ from time import monotonic
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
-DATASET_VERSION = "2025_V01"
-DATASET_NAME = "Flemish subsidy register 2025"
-_DATASET_FILE = "subsidieregister_2025_V01_CSV.csv"
+DATASET_NAME = "Flemish subsidy register"
 _CACHE_TTL_SECONDS = 300
 _MAX_RESULTS = 100
 _REQUEST_TIMEOUT_SECONDS = 10
@@ -47,9 +45,12 @@ def _load_rows() -> list[dict[str, str]]:
         now = monotonic()
         if _rows_cache is not None and _rows_cache[0] > now:
             return _rows_cache[1]
-        path = files("belasting_mcp").joinpath("data", _DATASET_FILE)
-        with path.open("r", encoding="utf-8-sig", newline="") as source:
-            rows = list(csv.DictReader(source, delimiter=";"))
+        # Use the same release discovery and validation as the analytical tool.
+        from .subsidy_sqlite import discover_csvs
+        rows = []
+        for path in discover_csvs(files("belasting_mcp").joinpath("data")):
+            with path.open("r", encoding="utf-8-sig", newline="") as source:
+                rows.extend(csv.DictReader(source, delimiter=";"))
         _rows_cache = (now + _CACHE_TTL_SECONDS, rows)
         return rows
 
@@ -82,7 +83,7 @@ def _parse_amount(value: str) -> int:
     digits = re.sub(r"\D", "", value)
     if not digits:
         raise ValueError("The subsidy register contains an invalid amount.")
-    return int(digits)
+    return -int(digits) if value.strip().startswith("-") else int(digits)
 
 
 ## @brief Search source records with exact KBO precedence and bounded results.
@@ -126,7 +127,7 @@ def search_register(
     ))
     identities = {(row["KBO-nr"], row["Naam subsidieontvanger"], row["Gemeente"]) for row in matches}
     return {
-        "dataset": {"name": DATASET_NAME, "version": DATASET_VERSION, "record_count": len(rows), "source_file": _DATASET_FILE},
+        "dataset": {"name": DATASET_NAME, "version": "multiple", "record_count": len(rows), "source_file": "multiple"},
         "query": {"match_type": match_type, "kbo_number": normalized_kbo or None, "name": name, "municipality": municipality, "postal_code": postal_code},
         "total_matches": len(matches),
         "ambiguous": len(identities) > 1 and not normalized_kbo,

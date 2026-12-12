@@ -2,6 +2,7 @@
 
 import asyncio
 import os
+import hmac
 from typing import Annotated
 
 from mcp.server.mcpserver import MCPServer
@@ -9,6 +10,8 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import BaseModel, Field
 
+from .enrichment import EnrichmentStore, EnrichmentConfig
+from .profiles import ProfileInput, ProfileStore, ProfileRecord, ProfileInspection
 from .tax_rates import TaxRatesError, lookup_income_tax_rates
 from .subsidy_register import research_recipient, search_register
 from .subsidy_sqlite import query_subsidies
@@ -177,7 +180,7 @@ async def search_subsidy_register(
     postal_code: Annotated[str | None, Field(default=None, max_length=16)] = None,
     limit: Annotated[int, Field(default=25, strict=True, ge=1, le=100)] = 25,
 ) -> SubsidySearchResponse:
-    """Search 2025 Flemish subsidies by KBO number, recipient name, or location."""
+    """Search all bundled Flemish subsidy releases by KBO number, name, or location."""
     try:
         return await asyncio.to_thread(search_register, kbo_number, name, municipality, postal_code, limit)
     except ValueError as error:
@@ -208,6 +211,99 @@ async def research_subsidy_recipient(
 ) -> SubsidyResearchResponse:
     """Research a subsidy recipient through an optional configured HTTP JSON provider."""
     return await asyncio.to_thread(research_recipient, kbo_number, name, municipality)
+
+
+class EnrichmentSource(BaseModel):
+    url: str
+    discovered_at: str
+
+
+class EnrichmentJob(BaseModel):
+    id: int
+    kbo: str
+    status: str
+    created_at: str
+    started_at: str | None
+    finished_at: str | None
+    error: str | None
+
+
+class EnrichmentHistory(BaseModel):
+    id: int
+    kbo: str
+    job_id: int
+    status: str
+    refreshed_at: str
+    error: str | None
+
+
+class BeneficiaryEnrichment(BaseModel):
+    kbo: str
+    name: str
+    municipality: str
+    website_url: str | None
+    last_refreshed_at: str | None
+    sources: list[EnrichmentSource]
+    jobs: list[EnrichmentJob]
+    history: list[EnrichmentHistory]
+
+
+class BeneficiaryEnrichmentResponse(BaseModel):
+    beneficiary: BeneficiaryEnrichment | None
+
+
+class EnrichmentStatusResponse(BaseModel):
+    beneficiaries: int
+    jobs: dict[str, int]
+
+
+## @brief Expose persisted discovery state without inferring claims.
+## @details Bounded history gives clients a traceable view of each KBO refresh.
+@mcp.tool(structured_output=True)
+async def inspect_beneficiary_enrichment(
+    kbo_number: Annotated[str, Field(min_length=1, max_length=32)],
+) -> BeneficiaryEnrichmentResponse:
+    """Inspect one beneficiary, its source URLs, jobs, and refresh history."""
+    try:
+        store = EnrichmentStore(EnrichmentConfig().path)
+        return {"beneficiary": await asyncio.to_thread(store.inspect, kbo_number)}
+    except ValueError as error:
+        raise ToolError(str(error)) from error
+
+
+## @brief Make background progress observable to MCP clients.
+## @details Counts allow operators to spot a stalled or failing source API.
+@mcp.tool(structured_output=True)
+async def get_enrichment_status() -> EnrichmentStatusResponse:
+    """Return beneficiary and research job counts."""
+    store = EnrichmentStore(EnrichmentConfig().path)
+    return await asyncio.to_thread(store.status)
+
+
+## @brief Require an explicit secret for every profile mutation.
+## @details A missing configuration disables writes; comparison never exposes the secret.
+def _authorize_write(token: str) -> None:
+    expected = os.getenv("BELASTING_MCP_WRITE_TOKEN", "")
+    if not expected or not token or not hmac.compare_digest(token, expected):
+        raise ToolError("Profile write authorization failed")
+
+
+## @brief Persist a manually supplied profile and retain its previous versions.
+@mcp.tool(structured_output=True)
+async def save_beneficiary_profile(profile: ProfileInput, write_token: str) -> ProfileRecord:
+    """Save a validated beneficiary profile. Requires BELASTING_MCP_WRITE_TOKEN."""
+    _authorize_write(write_token)
+    return ProfileStore().save(profile)
+
+
+## @brief Let clients review the current profile and prior submissions.
+@mcp.tool(structured_output=True)
+async def inspect_beneficiary_profile(kbo_number: str) -> ProfileInspection:
+    """Inspect manual profile data and up to 100 previous versions by KBO number."""
+    try:
+        return ProfileStore().inspect(kbo_number)
+    except ValueError as error:
+        raise ToolError(str(error)) from error
 
 
 ## @brief Parse an explicit HTTP boolean setting.

@@ -37,6 +37,14 @@ class SubsidySearchTests(unittest.TestCase):
         self.assertEqual(len(result["results"]), 1)
         self.assertIn("record_count", result["dataset"])
 
+    def test_search_covers_all_packaged_years_and_preserves_negative_amounts(self):
+        rows = register._load_rows()
+        self.assertEqual({int(row["Jaar"]) for row in rows}, {2022, 2023, 2024, 2025})
+        older = next(row for row in rows if row["Jaar"] == "2022" and row["KBO-nr"])
+        result = register.search_register(kbo_number=older["KBO-nr"], limit=100)
+        self.assertTrue(any(row["year"] == 2022 for row in result["results"]))
+        self.assertEqual(register._parse_amount("-1.234"), -1234)
+
     def test_requires_a_search_filter_and_valid_limit(self):
         with self.assertRaises(ValueError):
             register.search_register()

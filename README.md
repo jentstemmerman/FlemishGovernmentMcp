@@ -25,6 +25,29 @@ inclusive and upper bounds are exclusive. If the Dutch page requests human
 verification, the server tries the official English page. It does not attempt
 to solve or bypass human verification challenges.
 
+## Ollama agent
+
+The optional CLI agent discovers the server's MCP tools and lets an Ollama
+model call them. By default, it connects to Ollama at
+`http://192.168.1.45:11434` using the `qwen4` model. Make sure that server
+is running, reachable from this machine, and has that model installed. Then
+install the agent dependencies:
+
+```sh
+python -m pip install ".[agent]"
+python agent.py
+# Or ask one question:
+python agent.py "What are the income tax brackets for 2025?"
+```
+
+Set `OLLAMA_MODEL` or pass `--model` to select another model. Set `OLLAMA_HOST`
+or pass `--host` for a different Ollama server; command-line options take precedence. The agent starts the MCP
+server locally over stdio and retains conversation history during an interactive
+session. Tool names appear on stderr; the model is instructed to cite sources
+when available. Tool results and your questions are sent to the configured
+Ollama server. MCP tools can have side effects, including profile writes when
+configured; use an Ollama server and model you trust.
+
 ## Streamable HTTP hosting
 
 HTTP is opt-in. The default command above still uses stdio. For a reverse
@@ -36,8 +59,9 @@ BELASTING_MCP_TRANSPORT=streamable-http belasting-mcp
 
 The MCP endpoint is `http://127.0.0.1:8000/mcp`. Configure the proxy to
 authenticate clients and provide TLS before exposing this endpoint to the
-internet. The server itself provides neither authentication nor TLS. Restrict
-direct access to the listener with network controls as well.
+internet. Profile writes also require `BELASTING_MCP_WRITE_TOKEN`; the server
+does not provide TLS or authenticate read requests. Restrict direct access to
+the listener with network controls as well.
 
 The MCP SDK also protects against DNS rebinding by validating the `Host`
 header. Configure the reverse proxy to send `Host: 127.0.0.1:8000` to this
@@ -69,8 +93,8 @@ port unpublished; the proxy must enforce TLS and authentication.
 
 ## Subsidy register
 
-`search_subsidy_register` searches the bundled 2025 Flemish subsidy register
-CSV. It accepts an exact Belgian KBO number, recipient name, municipality, or
+`search_subsidy_register` searches all bundled Flemish subsidy register
+CSV releases (currently 2022–2025). It accepts an exact Belgian KBO number, recipient name, municipality, or
 postal code. KBO matching takes precedence and ignores the other filters when
 a KBO number is supplied. Name and municipality filters match substrings
 without regard to case; postal code must match exactly. When combined without
@@ -110,3 +134,29 @@ expects a JSON object with `identity_confidence`, `activities`,
 Provider findings are treated as reported claims, with uncertainty retained in
 the response. The tool does not scrape search-result pages, and it withholds
 claims when local identity matching is weak or ambiguous.
+
+## Legacy enrichment data
+
+`inspect_beneficiary_enrichment` and `get_enrichment_status` continue to read
+existing discovery data from `BELASTING_ENRICHMENT_DB` (default:
+`beneficiary_enrichment.sqlite3`). The server does not seed new discovery jobs
+or start the Google search scheduler. Use manual profiles for new entity data.
+
+## Manual beneficiary profiles
+
+Use `save_beneficiary_profile` to submit or update a profile by KBO number and
+`inspect_beneficiary_profile` to see the latest submission and up to 100 prior
+versions. Submissions may include the head, owner, director, CEO, board members
+and their roles, website, notes, source URLs, effective date, confidence
+(`low`, `medium`, or `high`), provenance, and a submitter marker. The server
+records `submitted_at` in UTC. These fields are user supplied; the server does
+not verify their factual accuracy.
+
+Set `BELASTING_MCP_WRITE_TOKEN` to a nonempty secret to enable writes. Supply
+that secret as `write_token` on every save call. If the setting is absent or the
+secret differs, writes fail. Never put the secret in profile fields. For HTTP,
+use a TLS terminating, authenticated proxy and restrict the backend listener;
+the token is passed in the MCP tool request. Stdio remains the default local
+transport. Profiles persist in `BELASTING_PROFILE_DB`, defaulting to
+`beneficiary_profiles.sqlite3`. Protect this database with filesystem access
+controls. The former background Google search scheduler is no longer started.
