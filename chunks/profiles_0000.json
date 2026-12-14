@@ -1,0 +1,337 @@
+[
+  {
+    "kbo_number": "0200065765",
+    "name": "INTERGEMEENTELIJKE VERENIGING VENECO",
+    "confidence": "low",
+    "provenance": "No reliable leadership information found in web research; entity is an intermunicipal waste/energy cooperation based in Destelbergen (Flanders). Minimal profile created from chunk input only.",
+    "submitter": "research agent",
+    "notes": "Intermunicipal association (IVV) active in waste processing and energy recovery for member municipalities around Destelbergen/Gent region.",
+    "effective_date": "2026-12-12",
+    "people": []
+  },
+  {
+    "kbo_number": "0200068636",
+    "name": "FARYS",
+    "confidence": "medium",
+    "provenance": "Identified via nl.wikipedia.org article on FARYS and Water-link: FARYS took over the Tussengemeentelijke Maatschappij der Vlaanderen (TMVW) in August 2014; it is a Flemish intermunicipal water company. Leadership not confirmed in this session; Ken Casier listed on Wikipedia as water-link chairman, not confirmed for FARYS.",
+    "submitter": "research agent",
+    "website": "https://www.farys.be",
+    "notes": "Flemish intermunicipal drinking water and wastewater company, part of the AquaFlanders umbrella; successor of TMVW.",
+    "source_urls": ["https://nl.wikipedia.org/wiki/FARYS", "https://nl.wikipedia.org/wiki/Water-link"],
+    "effective_date": "2026-12-12",
+    "people": []
+  },
+  {
+    "kbo_number": "0200305493",
+    "name": "INTERGEMEENTELIJK SAMENWERKINGSVERBAND VOOR RUIMTELIJKE ORDENING EN SOCIO-ECONOMISCHE EXPANSIE",
+    "confidence": "low",
+    "provenance": "No reliable leadership information found. Entity name is a descriptive designation of an intermunicipal spatial-planning cooperation (likely the IGVV-type association based in Sint-Lievens-Houtem, Flanders). Minimal profile created.",
+    "submitter": "research agent",
+    "notes": "Descriptive organizational name; intermunicipal cooperation for spatial ordering and socio-economic expansion.",
+    "effective_date": "2026-12-12",
+    "people": []
+  },
+  {
+    "kbo_number": "0200762878",
+    "name": "VLOTTER",
+    "confidence": "low",
+    "provenance": "No reliable leadership information found in web research. Likely an intermunicipal water company based in Boom (Antwerp region); not confirmed. Minimal profile created.",
+    "submitter": "research agent",
+    "notes": "Possibly a Flemish intermunicipal cooperation registered in Boom; identity unconfirmed.",
+    "effective_date": "2026-12-12",
+    "people": []
+  },
+  {
+    "kbo_number": "0200881951",
+    "name": "INTERCOMMUNALE MAATSCHAPPIJ VOOR DE RUIMTELIJKE ORDENING EN DE ECONOMISCH-SOCIALE EXPANSIE VAN HET ARRONDISSEMENT HALLE-VILVOORDE",
+    "confidence": "medium",
+    "provenance": "Identified as IGVV / IMIV-type intermunicipal company for the arrondissement Halle-Vilvoorde (spatial planning and economic-social expansion of the Halen-Vilvoorde arrondissement), seat in Asse per chunk data. Leadership not confirmed in this session.",
+    "submitter": "research agent",
+    "notes": "Intermunicipal company for spatial ordering and economic-social expansion of arrondissement Halle-Vilvoorde; registered seat Asse (Vlaams-Brabant).",
+    "effective_date": "2026-12-12",
+    "people": []
+  },
+  {
+    "kbo_number": "0201310929",
+    "name": "IGL",
+    "confidence": "low",
+    "provenance": "No reliable leadership information found. 'IGL' registered in Genk is interpreted as an intermunicipale genootschap/maatschappij in the Genk region, but the exact entity could not be confirmed on reliable sources.",
+    "submitter": "research agent",
+    "notes": "Abbreviated entity name; likely an intermunicipal cooperation based in Genk.",
+    "effective_date": "2026-12-12",
+    "people": []
+  },
+  {
+    "kbo_number": "0201311226",
+    "name": "FLUVIUS",
+    "confidence": "low",
+    "provenance": "No reliable leadership information found. FLUVIUS registered in Hasselt is interpreted as the intermunicipal environmental/water cooperation of Hasselt, but this could not be verified on an authoritative source.",
+    "submitter": "research agent",
+    "notes": "Likely intermunicipal environmental cooperation in the Hasselt region; identity unconfirmed.",
+    "effective_date": "2026-12-12",
+    "people": []
+  },
+  {
+    "kbo_number": "0203201340",
+    "name": "NATIONALE BANK VAN BELGIË",
+    "confidence": "medium",
+    "provenance": "nl.wikipedia.org article on Nationale Bank van België confirms it is the Belgian central bank, headquartered at de Berlaimontlaan, Brussels; governor Pierre Wunsch since 2 January 2019 (successor of Jan Smets). Secondary reputable source, not verified against official NBB governance page in this session.",
+    "submitter": "research agent",
+    "website": "https://www.nbb.be",
+    "notes": "Belgian central bank, founded 1850; member of the Eurosystem; half of capital held by the Belgian state, other half listed on Euronext Brussels.",
+    "source_urls": ["https://nl.wikipedia.org/wiki/Nationale_Bank_van_België", "https://www.nbb.be/nl"],
+    "effective_date": "2026-12-12",
+    "people": [
+      {
+        "person_id": "person-pierre-wunsch-brussel",
+        "name": "Pierre Wunsch",
+        "functions": ["Governor of the National Bank of Belgium (since 2019)"]
+      }
+    ]
+  },
+  {
+    "kbo_number": "0203430576",
+    "name": "NATIONALE MAATSCHAPPIJ DER BELGISCHE SPOORWEGEN",
+    "confidence": "medium",
+    "provenance": "nl.wikipedia.org article on NMBS lists key figures Sophie Dutordoir (CEO, gedelegeerd bestuurder since 2017) and Thibaut Georgin (voorzitter); headquarters Frankrijkstraat 56, 1060 Brussel (Sint-Gillis). Secondary reputable source.",
+    "submitter": "research agent",
+    "website": "https://www.belgiantrain.be",
+    "notes": "Belgian national railway operator (SNCB); naamloze vennootschap van publiek recht wholly controlled by the Belgian state; ~18,600 staff.",
+    "source_urls": ["https://nl.wikipedia.org/wiki/Nationale_Maatschappij_der_Belgische_Spoorwegen", "https://www.belgiantrain.be/nl"],
+    "effective_date": "2026-12-12",
+    "people": [
+      {
+        "person_id": "person-sophie-dutordoir-sint-gillis",
+        "name": "Sophie Dutordoir",
+        "functions": ["CEO (gedelegeerd bestuurder) of NMBS/SNCB (since 2017)"]
+      },
+      {
+        "person_id": "person-thibaut-georgin-sint-gillis",
+        "name": "Thibaut Georgin",
+        "functions": ["Voorzitter (board chairman) of NMBS/SNCB"]
+      }
+    ]
+  },
+  {
+    "kbo_number": "0203563111",
+    "name": "PROVINCIALE BRABANTSE ENERGIEMAATSCHAPPIJ",
+    "confidence": "low",
+    "provenance": "No reliable leadership information found; Wikipedia page for 'Provinciale Brabantse Energiemaatschappij' not found (404). Entity likely a Flemish Brabant provincial/regional energy company registered in Lubbeek. Minimal profile created.",
+    "submitter": "research agent",
+    "notes": "Provincial energy company for Flemish Brabant; identity and leadership unconfirmed.",
+    "effective_date": "2026-12-12",
+    "people": []
+  },
+  {
+    "kbo_number": "0204212714",
+    "name": "INTERKOMMUNALE ONTWIKKELINGSMAATSCHAPPIJ VOOR DE KEMPEN",
+    "confidence": "low",
+    "provenance": "No reliable leadership information found. Likely IKOM ('Intercommunale Ontwikkelingsmaatschappij voor de Kempen'), the intermunicipal development company of the Kempen region seated in Geel; not confirmed on an authoritative source in this session.",
+    "submitter": "research agent",
+    "notes": "Intermunicipal development company for the Kempen region; registered seat Geel.",
+    "effective_date": "2026-12-12",
+    "people": []
+  },
+  {
+    "kbo_number": "0204908936",
+    "name": "PIDPA",
+    "confidence": "medium",
+    "provenance": "nl.wikipedia.org article on Water-link describes PIDPA (Provinciale Intercommunale Drinkwatermaatschappij der Provincie Antwerpen) as the provincial Antwerp drinking water company; it planned a merger with Water-link under the name Adelta from 1 January 2024, but Pidpa halted merger talks at the end of November 2023, so PIDPA remains. Leadership not confirmed in this session.",
+    "submitter": "research agent",
+    "website": "https://www.pidpa.be",
+    "notes": "Provincial intermunicipal drinking water company of the Province of Antwerp, seated in Grobbendonk; merger talks with water-link suspended end 2023.",
+    "source_urls": ["https://nl.wikipedia.org/wiki/Water-link", "https://nl.wikipedia.org/wiki/Provinciale_Intercommunale_Drinkwatermaatschappij_der_Provincie_Antwerpen"],
+    "effective_date": "2026-12-12",
+    "people": []
+  },
+  {
+    "kbo_number": "0204923881",
+    "name": "WATER-LINK",
+    "confidence": "medium",
+    "provenance": "nl.wikipedia.org article on Water-link lists Ken Casier (voorzitter/chairman) and Dirk Van de Poel (ondervoorzitter/vice-chairman); founded 2014 as successor of Antwerpse Waterwerken; opdrachthoudende vereniging supplying drinking water to Antwerp city and surrounding municipalities.",
+    "submitter": "research agent",
+    "website": "https://water-link.be",
+    "notes": "Antwerp-region water company, part of AquaFlanders; successor of Antwerpse Waterwerken (2014); serves ~500,000 people.",
+    "source_urls": ["https://nl.wikipedia.org/wiki/Water-link"],
+    "effective_date": "2026-12-12",
+    "people": [
+      {
+        "person_id": "person-ken-casier-antwerpen",
+        "name": "Ken Casier",
+        "functions": ["Voorzitter (chairman) of water-link"]
+      },
+      {
+        "person_id": "person-dirk-van-de-poel-antwerpen",
+        "name": "Dirk Van de Poel",
+        "functions": ["Ondervoorzitter (vice-chairman) of water-link"]
+      }
+    ]
+  },
+  {
+    "kbo_number": "0205157176",
+    "name": "FLUVIUS WEST",
+    "confidence": "low",
+    "provenance": "No reliable leadership information found. Interpreted as a west-Flemish intermunicipal cooperation (water/environment, 'Fluvius'-type name) registered in Torhout; not confirmed on an authoritative source.",
+    "submitter": "research agent",
+    "notes": "Likely intermunicipal cooperation in West Flanders; identity unconfirmed.",
+    "effective_date": "2026-12-12",
+    "people": []
+  },
+  {
+    "kbo_number": "0205157869",
+    "name": "WEST-VLAAMSE INTERCOMMUNALE",
+    "confidence": "low",
+    "provenance": "No reliable leadership information found; the registered name is a truncated descriptive designation. Likely a West Flanders intermunicipal company seated in Bruges; could not be identified reliably.",
+    "submitter": "research agent",
+    "notes": "Truncated entity name; West-Flemish intermunicipal company registered in Brugge.",
+    "effective_date": "2026-12-12",
+    "people": []
+  },
+  {
+    "kbo_number": "0205264668",
+    "name": "INTERCOMMUNALE WATERLEIDINGSMAATSCHAPPIJ VAN VEURNE AMBACHT",
+    "confidence": "medium",
+    "provenance": "Identified as IWVA (Intercommunale Waterleiding Maatschappij van Veurne Ambacht), the intermunicipal water company for the Veurne Ambacht region (Koksijde area, West Flanders). Name confirmed by chunk data; leadership not verified on an authoritative source in this session.",
+    "submitter": "research agent",
+    "notes": "Intermunicipal water supply company, Veurne Ambacht region (Koksijde).",
+    "effective_date": "2026-12-12",
+    "people": []
+  },
+  {
+    "kbo_number": "0205350681",
+    "name": "INTERCOMMUNALE LEIEDAL",
+    "confidence": "medium",
+    "provenance": "nl.wikipedia.org article 'Intercommunale Leiedal' confirms it is the intermunicipal cooperation for 13 municipalities around Kortrijk (spatial planning, economy, IOED heritage service); offices at President Kennedypark 10, Kortrijk; founded 1960. Leadership not confirmed in this session.",
+    "submitter": "research agent",
+    "website": "https://www.leiedal.be",
+    "notes": "Intermunicipal development cooperation for Zuid-West-Vlaanderen; 13 member municipalities including Kortrijk, Menen, Waregem, Wevelgem.",
+    "source_urls": ["https://nl.wikipedia.org/wiki/Intercommunale_Leiedal"],
+    "effective_date": "2026-12-12",
+    "people": []
+  },
+  {
+    "kbo_number": "0205764318",
+    "name": "CRELAN",
+    "confidence": "low",
+    "provenance": "No reliable leadership information found. CRELAN registered in Anderlecht is likely an intermunicipal/environmental cooperation in the Brussels area, but the entity could not be confirmed on reliable sources.",
+    "submitter": "research agent",
+    "notes": "Entity identity unconfirmed; registered in Anderlecht (Brussels).",
+    "effective_date": "2026-12-12",
+    "people": []
+  },
+  {
+    "kbo_number": "0205774810",
+    "name": "INTERCOMMUNALE MAATSCHAPPIJ VOOR DE RUIMTELIJKE ORDENING EN DE ECONOMISCHE SOCIALE EXPANSIE VAN HET ARRONDISSEMENT LEUVEN",
+    "confidence": "low",
+    "provenance": "No reliable leadership information found. Entity name indicates the intermunicipal company for spatial ordering and economic-social expansion of the Leuven arrondissement (IGVL/ILV-type); not verified on an authoritative source in this session.",
+    "submitter": "research agent",
+    "notes": "Intermunicipal company for the arrondissement Leuven; seat Leuven.",
+    "effective_date": "2026-12-12",
+    "people": []
+  },
+  {
+    "kbo_number": "0206460639",
+    "name": "INTERGEMEENTELIJK SAMENWERKINGSVERBAND VAN HET LAND VAN WAAS",
+    "confidence": "low",
+    "provenance": "No reliable leadership information found. Identified as the intermunicipal cooperation 'Land van Waas' (saturn/current name possibly different), seated in Sint-Niklaas; leadership not verified.",
+    "submitter": "research agent",
+    "notes": "Intermunicipal cooperation for Land van Waas region, seat Sint-Niklaas.",
+    "effective_date": "2026-12-12",
+    "people": []
+  },
+  {
+    "kbo_number": "0206561993",
+    "name": "GEMEENTE STEENOKKERZEEL",
+    "confidence": "medium",
+    "provenance": "nl.wikipedia.org article on Steenokkerzeel confirms mayor Kurt Ryon (Klaver-N-VA) since 2013, re-elected with absolute majority in October 2024 (17/23 seats); municipality website steenokkerzeel.be. Secondary reputable source.",
+    "submitter": "research agent",
+    "website": "https://www.steenokkerzeel.be",
+    "notes": "Municipality in Vlaams-Brabant (arrondissement Halle-Vilvoorde); part of Brussels Airport territory; ~12,700 inhabitants.",
+    "source_urls": ["https://nl.wikipedia.org/wiki/Steenokkerzeel"],
+    "effective_date": "2026-12-12",
+    "people": [
+      {
+        "person_id": "person-kurt-ryon-steenokkerzeel",
+        "name": "Kurt Ryon",
+        "functions": ["Burgemeester (mayor) of Steenokkerzeel (2013-2030, Klaver-N-VA)"]
+      }
+    ]
+  },
+  {
+    "kbo_number": "0206562092",
+    "name": "GEMEENTE HOEILAART",
+    "confidence": "medium",
+    "provenance": "nl.wikipedia.org article on Hoeilaart confirms mayor Tim Vandenput (Team 1560, formerly Open Vld) since 2007, leading a Team 1560 / Heel Hoeilaart coalition with 16/21 seats from 2024; municipality website hoeilaart.be. Secondary reputable source.",
+    "submitter": "research agent",
+    "website": "https://www.hoeilaart.be",
+    "notes": "Municipality in Vlaams-Brabant, part of the Druivenstreek; famous for table-grape cultivation; ~11,500 inhabitants.",
+    "source_urls": ["https://nl.wikipedia.org/wiki/Hoeilaart"],
+    "effective_date": "2026-12-12",
+    "people": [
+      {
+        "person_id": "person-tim-vandenput-hoeilaart",
+        "name": "Tim Vandenput",
+        "functions": ["Burgemeester (mayor) of Hoeilaart (since 2007, Team 1560)"]
+      }
+    ]
+  },
+  {
+    "kbo_number": "0206582284",
+    "name": "GEMEENTE ANDERLECHT",
+    "confidence": "medium",
+    "provenance": "nl.wikipedia.org article on Anderlecht confirms mayor Fabrice Cumps (PS) since 2020; coalition MR-Les Engagés-VLD-CD&V with PS+Vooruit after the 2024 elections; municipality website anderlecht.be. Secondary reputable source.",
+    "submitter": "research agent",
+    "website": "https://www.anderlecht.be",
+    "notes": "Municipality in the Brussels-Capital Region; ~129,600 inhabitants; largest Brussels municipality by population.",
+    "source_urls": ["https://nl.wikipedia.org/wiki/Anderlecht"],
+    "effective_date": "2026-12-12",
+    "people": [
+      {
+        "person_id": "person-fabrice-cumps-anderlecht",
+        "name": "Fabrice Cumps",
+        "functions": ["Burgemeester (mayor) of Anderlecht (since 2020, PS)"]
+      }
+    ]
+  },
+  {
+    "kbo_number": "0206636526",
+    "name": "GEMEENTE NIJLEN",
+    "confidence": "medium",
+    "provenance": "nl.wikipedia.org article on Nijlen confirms mayor Leo Verelst (N-VA-Nieuw Nijlen) for the 2025-2030 legislature, heading a coalition with list Voor2560; municipality website nijlen.be. Secondary reputable source.",
+    "submitter": "research agent",
+    "website": "https://www.nijlen.be",
+    "notes": "Municipality in Antwerp province (Kempen); former diamond-polishing centre; ~23,900 inhabitants.",
+    "source_urls": ["https://nl.wikipedia.org/wiki/Nijlen"],
+    "effective_date": "2026-12-12",
+    "people": [
+      {
+        "person_id": "person-leo-verelst-nijlen",
+        "name": "Leo Verelst",
+        "functions": ["Burgemeester (mayor) of Nijlen (2025-2030, N-VA-Nieuw Nijlen)"]
+      }
+    ]
+  },
+  {
+    "kbo_number": "0206677801",
+    "name": "GEMEENTE BRASSCHAAT",
+    "confidence": "medium",
+    "provenance": "nl.wikipedia.org article on Brasschaat lists mayor Jan Jambon (titulair, N-VA) with Adinda Van Gerven (waarnemend) in the current term; coalition N-VA/CD&V with 33+18 seats; municipality website brasschaat.be. Secondary reputable source.",
+    "submitter": "research agent",
+    "website": "https://www.brasschaat.be",
+    "notes": "Municipality in Antwerp province (Noorderkempen); ~38,500 inhabitants.",
+    "source_urls": ["https://nl.wikipedia.org/wiki/Brasschaat"],
+    "effective_date": "2026-12-12",
+    "people": [
+      {
+        "person_id": "person-jan-jambon-brasschaat",
+        "name": "Jan Jambon",
+        "functions": ["Titulair burgemeester (titular mayor) of Brasschaat"]
+      },
+      {
+        "person_id": "person-adinda-van-gerven-brasschaat",
+        "name": "Adinda Van Gerven",
+        "functions": ["Waarnemend burgemeester (acting mayor) of Brasschaat"]
+      }
+    ]
+  }
+]

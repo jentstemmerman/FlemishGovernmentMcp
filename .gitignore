@@ -1,4 +1,5 @@
 .venv/
+.env
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -7,3 +8,4 @@ dist/
 .pytest_cache/
 
 beneficiary_enrichment.sqlite3
+.research-state/

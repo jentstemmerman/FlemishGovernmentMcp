@@ -1,0 +1,6 @@
+[
+  {"label": "tools", "tool": "list_tools", "args": {}},
+  {"label": "search_snt", "tool": "search_subsidy_register", "args": {"name": "STAD SINT-NIKLAAS", "limit": 5}},
+  {"label": "inspect_profile_empty", "tool": "inspect_beneficiary_profile", "args": {"kbo_number": "0207464192"}},
+  {"label": "inspect_enrichment", "tool": "inspect_beneficiary_enrichment", "args": {"kbo_number": "0207464192"}}
+]

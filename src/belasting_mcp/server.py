@@ -11,7 +11,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import BaseModel, Field
 
 from .enrichment import EnrichmentStore, EnrichmentConfig
-from .profiles import ProfileInput, ProfileStore, ProfileRecord, ProfileInspection
+from .profiles import ProfileInput, ProfileStore, ProfileRecord, ProfileInspection, PersonRolesInspection
 from .tax_rates import TaxRatesError, lookup_income_tax_rates
 from .subsidy_register import research_recipient, search_register
 from .subsidy_sqlite import query_subsidies
@@ -302,6 +302,17 @@ async def inspect_beneficiary_profile(kbo_number: str) -> ProfileInspection:
     """Inspect manual profile data and up to 100 previous versions by KBO number."""
     try:
         return ProfileStore().inspect(kbo_number)
+    except ValueError as error:
+        raise ToolError(str(error)) from error
+
+
+## @brief Show all current entity functions linked by an explicit person reference.
+## @details Only the latest submitted profile for each KBO contributes roles.
+@mcp.tool(structured_output=True)
+async def inspect_person_roles(person_id: str) -> PersonRolesInspection:
+    """Inspect a person's current functions across entity profiles."""
+    try:
+        return ProfileStore().inspect_person_roles(person_id)
     except ValueError as error:
         raise ToolError(str(error)) from error
 

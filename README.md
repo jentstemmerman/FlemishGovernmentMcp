@@ -152,6 +152,14 @@ and their roles, website, notes, source URLs, effective date, confidence
 records `submitted_at` in UTC. These fields are user supplied; the server does
 not verify their factual accuracy.
 
+For people who hold several functions, include `people` in each entity profile.
+Each entry has a stable, caller assigned `person_id`, a `name`, and a nonempty
+`functions` list. Use the same `person_id` in profiles for different KBO numbers
+to link that person across entities. A person can have several functions at one
+entity. `inspect_person_roles(person_id)` returns functions from the latest
+profile of each entity; old assignments remain in profile history. Names alone
+are never used to link people, and these manually submitted roles are unverified.
+
 Set `BELASTING_MCP_WRITE_TOKEN` to a nonempty secret to enable writes. Supply
 that secret as `write_token` on every save call. If the setting is absent or the
 secret differs, writes fail. Never put the secret in profile fields. For HTTP,
@@ -160,3 +168,123 @@ the token is passed in the MCP tool request. Stdio remains the default local
 transport. Profiles persist in `BELASTING_PROFILE_DB`, defaulting to
 `beneficiary_profiles.sqlite3`. Protect this database with filesystem access
 controls. The former background Google search scheduler is no longer started.
+
+## Research profiles from chunk files
+
+Run `tools/research_chunks.py` from the VS Code terminal to launch independent
+Ollama research requests. Install the optional agent dependencies with
+`.venv/bin/pip install -e ".[agent]"`, and configure `OLLAMA_HOST` and
+`OLLAMA_MODEL` (or pass `--host` and `--model`). Their defaults match the
+project Ollama agent: `http://192.168.1.45:11434` and `qwen4:35b-a3b`.
+Run a SearXNG instance with JSON search output enabled (in its `settings.yml`,
+include `json` under `search.formats`). The runner uses `http://localhost:8888`
+by default; set `SEARXNG_URL` or pass `--searxng-url` to use another instance.
+Set `BELASTING_MCP_WRITE_TOKEN` in the environment or project `.env` to enable
+MCP profile writes. Search requests go to SearXNG and its configured upstream
+search engines; page text is sent to the configured Ollama server.
+
+```sh
+.venv/bin/python tools/research_chunks.py --chunk chunk_0000.json
+.venv/bin/python tools/research_chunks.py
+```
+
+The first command limits the run to one chunk; repeat `--chunk` to select more.
+Add `--limit 2` to process at most two entries across the selected chunks.
+Without it, the runner processes all `chunk_*.json` files in order. For each
+entity it asks one agent to discover up to eight source pages, adds their URLs
+in a `websites` list in the chunk, then asks a separate agent to research each
+page. No more than two Ollama research requests run at once. Results are saved through
+the MCP profile tool, and progress is checkpointed under `.research-state/` so
+an interrupted run can be resumed. Failed pages are retried on the next run;
+empty discoveries remain in the chunk and can be retried by removing their
+`websites` field. Existing profiles are skipped by default; `--update-existing`
+creates a new version instead. Completed checkpoints remain skipped even with
+that flag; remove the corresponding checkpoint entry to research it again.
+
+The full collection contains thousands
+of chunks. Start with one chunk and inspect the results. Web findings and identity
+matches are unverified research claims; review source URLs and provenance before
+relying on them. Do not run multiple copies of the runner at the same time: the
+two-agent limit and checkpoints apply per process.
+
+
+To analyze a single web page independently, use the same helper as the chunk
+runner. Supply the URL, your prompt, and the Ollama server URL; `--model` is
+optional and defaults to `OLLAMA_MODEL` or `qwen4:35b-a3b`:
+
+```sh
+.venv/bin/python tools/analyze_url.py 'https://example.org' \
+  'Summarize what this organization does.' 'http://192.168.1.45:11434'
+```
+
+The helper downloads public HTML or plain text (up to 500 KB), analyzes long
+pages in sections with Ollama, and prints its answer. It does not follow links
+automatically. PDF files are not currently supported. Municipal entries get an
+additional search for council membership; search results can include deeper pages.
+
+To refresh existing profiles by age, add `--refresh-after-minutes 1440` (one
+day). The runner compares each profile's UTC `submitted_at` save time, repeats
+website discovery and research for profiles at or beyond the threshold, and
+saves a new version while retaining history. It resumes incomplete refreshes
+from checkpoints. This applies only to entries reached by the current run;
+`--limit` also counts skipped entries. Avoid running multiple copies at once.
+
+Use `--max-context 32768` on either research script to configure the Ollama
+context length (default 32768, or set `OLLAMA_MAX_CONTEXT`). Choose a value
+supported by your model and hardware. Website text is split only when its
+conservative UTF-8 byte budget exceeds the context after reserving 2,048 tokens
+for output and additional space for the prompt and chat formatting. This is an
+estimate rather than an exact model-token count; larger contexts can use more
+memory, especially with two concurrent requests.
+
+Pass `--no-think` to either research script to ask Ollama to disable thinking
+for models that support it. Model and Ollama versions can vary in how they
+handle this option; compare extraction quality before relying on the output.
+
+By default, the runner prioritizes exact municipality-domain council pages. For
+municipalities it may stop after a batch if a matched municipality-domain page
+is reported by the model as a complete council list, includes at least five
+people, cites the page, and the researched results identify one mayor without
+conflicting mayor names. This is a conservative heuristic based on model output,
+not independent verification or a guarantee of completeness. Non-municipal
+entities still research every selected source. Pass `--all-sources` to disable
+early stopping and analyze all selected pages. A saved checkpoint is skipped on
+later runs; to research already-saved profiles again use the refresh option.
+
+Use `--compare-thinking` to analyze every selected page twice, once with
+thinking enabled and once disabled, using the same downloaded page. The runner
+prints both responses, their durations, and field-level differences. It stores
+the non-thinking response and comparison in the research checkpoint; only the
+thinking response is used to build the saved profile. This comparison does not
+establish which answer is correct. The option disables early stopping and is
+mutually exclusive with `--no-think`. Existing saved profiles are still skipped
+unless selected for refresh, and completed comparisons are reused on resume.
+The two modes run sequentially per page; at most two pages run concurrently.
+
+Before saving, the runner asks Ollama to reconcile leadership fields, board
+members, people and source-attributed evidence across the matched pages. By default it uses the research model; pass `--reconcile-model`
+to select another installed model. Source records, proposed groups and warnings
+are retained in the research checkpoint. The runner validates that every record
+is accounted for and refuses proposed merges without matching names and a common
+role or identifier. Unresolved duplicates and conflicting mayor or council-chair
+assignments are flagged in the profile notes. This is a heuristic and needs human
+review; source reports remain in the checkpoint. Conflicting leadership values
+are left empty and recorded in notes. Existing saved
+profiles are not changed unless refreshed. If reconciliation input exceeds the
+context budget, the profile is not saved and research remains checkpointed.
+
+Search discovery uses `tools/search_cache.py`: successful, nonempty SearXNG
+responses are stored in `.research-state/search_cache.sqlite3`, keyed by the
+exact query and SearXNG endpoint. They include the full response, the retrieval
+time, and any reported upstream-engine errors. By default the runner reuses
+results for seven days (`--search-cache-age-minutes 10080`); use `0` to bypass
+cache reads, or `--search-cache` to select another file. Failed or empty
+searches are not cached. Profile refresh also uses cached searches within this
+age unless cache reads are bypassed. Previously saved `websites` are still used
+without searching until refreshed.
+
+To use the search service directly and populate or inspect the cache:
+
+```sh
+.venv/bin/python tools/search_cache.py 'Farys Gent raad van bestuur'
+```

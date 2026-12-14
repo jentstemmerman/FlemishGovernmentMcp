@@ -1,0 +1,50 @@
+[
+  {
+    "label": "save_profile",
+    "tool": "save_beneficiary_profile",
+    "args": {
+      "write_token": "C0vaoxBMlGecn5rymjLvdqOwweeu1Ul7gQHAt6XVaAc",
+      "profile": {
+        "kbo_number": "0207464192",
+        "name": "STAD SINT-NIKLAAS",
+        "website": "https://www.sint-niklaas.be",
+        "notes": "Belgian municipality in Oost-Vlaanderen, NIS code 46021. City executive (2024-2030 legislature): mayor Lieven Dehandschutter (N-VA), coalition N-VA/Vooruit/CD&V holding 30 of 43 council seats. Council chair: Tchantra Van De Walle (N-VA). Population approx. 83,400 (Jan 2026).",
+        "people": [
+          {
+            "person_id": "person-lieven-dehandschutter-sint-niklaas",
+            "name": "Lieven Dehandschutter",
+            "functions": ["burgemeester (mayor)", "N-VA"]
+          },
+          {
+            "person_id": "person-tchantra-van-de-walle-sint-niklaas",
+            "name": "Tchantra Van De Walle",
+            "functions": ["voorzitter gemeenteraad (council chair)", "N-VA"]
+          }
+        ],
+        "source_urls": [
+          "https://nl.wikipedia.org/wiki/Sint-Niklaas",
+          "https://www.sint-niklaas.be/"
+        ],
+        "effective_date": "2026-12-12",
+        "confidence": "medium",
+        "provenance": "Web research Dec 2026: nl.wikipedia.org municipality article (politiek section, edited 2026-12-10) for mayor and coalition; official city website for contact/website. Not verified against official Belgian government registers.",
+        "submitter": "research agent"
+      }
+    }
+  },
+  {
+    "label": "inspect_profile_after_save",
+    "tool": "inspect_beneficiary_profile",
+    "args": {"kbo_number": "0207464192"}
+  },
+  {
+    "label": "inspect_roles_mayor",
+    "tool": "inspect_person_roles",
+    "args": {"person_id": "person-lieven-dehandschutter-sint-niklaas"}
+  },
+  {
+    "label": "inspect_roles_chair",
+    "tool": "inspect_person_roles",
+    "args": {"person_id": "person-tchantra-van-de-walle-sint-niklaas"}
+  }
+]

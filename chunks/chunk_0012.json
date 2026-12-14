@@ -1,0 +1,127 @@
+[
+ {
+  "kbo": "0207539220",
+  "name": "GEMEENTE ZANDHOVEN",
+  "municipality": "ZANDHOVEN"
+ },
+ {
+  "kbo": "0207539616",
+  "name": "GEMEENTE BEVER",
+  "municipality": "BEVER"
+ },
+ {
+  "kbo": "0207539913",
+  "name": "GEMEENTE KAPELLEN",
+  "municipality": "KAPELLEN"
+ },
+ {
+  "kbo": "0207540012",
+  "name": "GEMEENTE KALMTHOUT",
+  "municipality": "KALMTHOUT"
+ },
+ {
+  "kbo": "0207540408",
+  "name": "GEMEENTE OUDERGEM",
+  "municipality": "OUDERGEM"
+ },
+ {
+  "kbo": "0207541594",
+  "name": "GEMEENTE SINT-AGATHA-BERCHEM",
+  "municipality": "SINT-AGATHA-BERCHEM"
+ },
+ {
+  "kbo": "0207542782",
+  "name": "GEMEENTE SINT-MARTENS-LATEM",
+  "municipality": "SINT-MARTENS-LATEM"
+ },
+ {
+  "kbo": "0207689965",
+  "name": "GEMEENTE WORTEGEM-PETEGEM",
+  "municipality": "WORTEGEM-PETEGEM"
+ },
+ {
+  "kbo": "0207690262",
+  "name": "GEMEENTE BRAKEL",
+  "municipality": "BRAKEL"
+ },
+ {
+  "kbo": "0207690757",
+  "name": "GEMEENTE KLUISBERGEN",
+  "municipality": "KLUISBERGEN"
+ },
+ {
+  "kbo": "0207691252",
+  "name": "GEMEENTE KNOKKE-HEIST",
+  "municipality": "KNOKKE-HEIST"
+ },
+ {
+  "kbo": "0207691351",
+  "name": "GEMEENTE MAASMECHELEN",
+  "municipality": "MAASMECHELEN"
+ },
+ {
+  "kbo": "0207713127",
+  "name": "OPENBAAR CENTRUM VOOR MAATSCHAPPELIJK WELZIJN VAN LILLE",
+  "municipality": "LILLE"
+ },
+ {
+  "kbo": "0207725104",
+  "name": "PROVINCE DE LIÈGE",
+  "municipality": "LIÈGE"
+ },
+ {
+  "kbo": "0207725203",
+  "name": "PROVINCIE LIMBURG",
+  "municipality": "HASSELT"
+ },
+ {
+  "kbo": "0207725597",
+  "name": "PROVINCIE ANTWERPEN",
+  "municipality": "ANTWERPEN"
+ },
+ {
+  "kbo": "0207725696",
+  "name": "PROVINCIE WEST-VLAANDEREN",
+  "municipality": "BRUGGE"
+ },
+ {
+  "kbo": "0207725795",
+  "name": "PROVINCIE OOST-VLAANDEREN",
+  "municipality": "GENT"
+ },
+ {
+  "kbo": "0207832792",
+  "name": "OPENBAAR CENTRUM VOOR MAATSCHAPPELIJKE WELZIJN VAN BRUGGE",
+  "municipality": "BRUGGE"
+ },
+ {
+  "kbo": "0207888816",
+  "name": "OPENBAAR CENTRUM VOOR MAATSCHAPPELIJK WELZIJN VAN HOOGSTRATEN",
+  "municipality": "HOOGSTRATEN"
+ },
+ {
+  "kbo": "0208038769",
+  "name": "OPENBAAR CENTRUM VOOR MAATSCHAPPELIJK WELZIJN VAN HERENTALS",
+  "municipality": "HERENTALS"
+ },
+ {
+  "kbo": "0208236927",
+  "name": "OPENBAAR CENTRUM VOOR MAATSCHAPPELIJK WELZIJN VAN LEUVEN",
+  "municipality": "LEUVEN"
+ },
+ {
+  "kbo": "0208359859",
+  "name": "UNIVERSITEIT HASSELT",
+  "municipality": "HASSELT"
+ },
+ {
+  "kbo": "0209652137",
+  "name": "HET DIOCESAAN SEMINARIE TE ANTWERPEN",
+  "municipality": "ANTWERPEN"
+ },
+ {
+  "kbo": "0211104959",
+  "name": "OPENBAAR CENTRUM VOOR MAATSCHAPPELIJK WELZIJN VAN IEPER",
+  "municipality": "IEPER"
+ }
+]
