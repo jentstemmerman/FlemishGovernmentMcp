@@ -1,6 +1,29 @@
-# Belgian Tax Information MCP
+# Flemish subsidy MCP deployment
 
-This MCP server retrieves Belgian federal personal income tax brackets by
+This branch captures the server files copied from `/opt/BelastingMcp` on
+20 December 2026. Both stdio and HTTP register only
+`search_subsidy_register` and `query_subsidy_register`.
+See [Subsidy register](#subsidy-register) for the query interface.
+The tax, research, enrichment and profile functions remain available to
+Python callers. Clients that expect those additional MCP tools, including
+the older research workflow described below, require a different server.
+
+## Docker deployment
+
+Compose connects Caddy to the MCP and policy services on the backend
+network. The public profile also runs GeoIP updates. Keep the MCP port
+internal because SQL quotas use the client address supplied by Caddy.
+Keep `deploy/public.env` outside Git. Check the configuration locally with
+`docker compose config --quiet` and
+`docker compose --profile public config --quiet`.
+These checks do not verify bind mounts. Before launching, confirm that
+the selected Caddyfile and `deploy/site/` exist and that the host settings
+match the intended deployment. The default HTTPS binding is loopback
+on port 8443.
+
+## Local tax library
+
+The Python library retrieves Belgian federal personal income tax brackets by
 income year from the FPS Finance tax-rate page. Each running server shares
 one in-memory cache across income years. The first request after startup or
 after 24 hours fetches the page. Failed fetches are retried on later requests.
@@ -17,7 +40,7 @@ python -m pip install .
 belasting-mcp
 ```
 
-The server uses the MCP stdio transport. MCP clients can call
+The server defaults to stdio. Local Python code can call
 `get_income_tax_brackets` with an `income_year` such as `2025` or `2026`.
 The response includes the corresponding assessment year, marginal brackets,
 basic tax-free amount, and official source URL. Bracket lower bounds are
@@ -111,7 +134,9 @@ intentionally included in this repository and in installed packages.
 and `source_line_number`. The `dataset_releases` table contains each release's
 year, version, source filename, SHA-256 digest, and record count. The response
 includes the SQL, tables read, row limit, truncation flag, columns, rows, and
-release metadata. Results are limited to 100 rows; only these two tables and
+release metadata. Responses are size limited. For pagination use a unique ORDER BY and
+repeat the identical SQL with `query.next_cursor` as `cursor` until it is null.
+An optional positive `limit` caps rows per page. Only these two tables and
 common analytical functions are available. For example:
 
 ```sql

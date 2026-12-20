@@ -71,12 +71,13 @@ class SubsidySearchTests(unittest.TestCase):
         self.assertGreater(len(first), 0)
         self.assertEqual(len(second), len(first))
 
-    def test_mcp_registers_new_tools_with_concrete_response_schemas(self):
-        from belasting_mcp.server import mcp
+    def test_only_subsidy_tools_are_public_and_research_schema_is_local(self):
+        from belasting_mcp.server import SubsidyResearchResponse, mcp
 
         tools = {tool.name: tool for tool in mcp._tool_manager.list_tools()}
         search_schema = tools["search_subsidy_register"].output_schema
-        research_schema = tools["research_subsidy_recipient"].output_schema
+        self.assertEqual(set(tools), {"search_subsidy_register", "query_subsidy_register"})
+        research_schema = SubsidyResearchResponse.model_json_schema()
         self.assertIn("results", search_schema["properties"])
         self.assertIn("critical_findings", research_schema["properties"])
 

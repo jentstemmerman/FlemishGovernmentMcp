@@ -66,6 +66,19 @@ class SubsidySqliteTests(unittest.TestCase):
         self.assertTrue(limited["query"]["truncated"])
         self.assertEqual(limited["query"]["tables"], ["subsidies"])
 
+    def test_cursor_resumes_the_same_query(self):
+        store = SubsidyStore(self.root)
+        self.addCleanup(store.close)
+        sql = "SELECT year FROM subsidies ORDER BY year"
+        cursor = store.query(sql, limit=2)["query"]["next_cursor"]
+        self.assertTrue(cursor)
+        with self.assertRaisesRegex(ValueError, "cursor"):
+            store.query(sql + " DESC", cursor=cursor)
+        last = store.query(sql, limit=2, cursor=cursor)
+        self.assertEqual(last["rows"], [{"year": 2024}, {"year": 2025}])
+        self.assertIsNone(last["query"]["next_cursor"])
+        self.assertFalse(last["query"]["truncated"])
+
     def test_join_keeps_duplicate_columns_and_rejects_binary_output(self):
         store = SubsidyStore(self.root)
         self.addCleanup(store.close)

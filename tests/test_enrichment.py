@@ -91,7 +91,9 @@ class EnrichmentTests(unittest.TestCase):
         run.assert_called_once_with(transport="stdio")
         scheduler.assert_not_called()
 
-    def test_tool_schemas_are_published(self):
+    def test_enrichment_schemas_are_local_only(self):
         tools = {tool.name: tool for tool in server.mcp._tool_manager.list_tools()}
-        self.assertIn("beneficiary", tools["inspect_beneficiary_enrichment"].output_schema["properties"])
-        self.assertIn("jobs", tools["get_enrichment_status"].output_schema["properties"])
+        self.assertNotIn("inspect_beneficiary_enrichment", tools)
+        self.assertNotIn("get_enrichment_status", tools)
+        self.assertIn("beneficiary", server.BeneficiaryEnrichmentResponse.model_json_schema()["properties"])
+        self.assertIn("jobs", server.EnrichmentStatusResponse.model_json_schema()["properties"])

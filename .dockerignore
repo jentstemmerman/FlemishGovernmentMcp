@@ -1,0 +1,7 @@
+**
+!pyproject.toml
+!src/
+!src/belasting_mcp/
+!src/belasting_mcp/*.py
+!src/belasting_mcp/data/
+!src/belasting_mcp/data/*.csv

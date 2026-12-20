@@ -1,0 +1,93 @@
+services:
+  mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      BELASTING_MCP_TRANSPORT: streamable-http
+      BELASTING_MCP_HOST: 0.0.0.0
+      BELASTING_MCP_PORT: "8000"
+      BELASTING_MCP_ALLOW_PUBLIC_BIND: "true"
+      BELASTING_MCP_ALLOWED_HOSTS: mcp:8000
+      BELASTING_MCP_ALLOWED_ORIGINS: ${MCP_ALLOWED_ORIGINS:-https://subsidiemcp.duckdns.org,https://subsidiemcp.duckdns.org:8443}
+      BELASTING_MCP_SQL_PER_MINUTE: "10"
+      BELASTING_MCP_STATELESS_HTTP: "true"
+    networks: [backend]
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,noexec,nosuid
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 2g
+    cpus: 2.0
+    restart: unless-stopped
+
+  policy:
+    build:
+      context: ./deploy/policy
+    environment:
+      GEOIP_DB: /geoip/dbip-country-lite.mmdb
+      GEOIP_MAX_AGE_DAYS: "45"
+      GEOIP_PER_IP_PER_MINUTE: "60"
+      GEOIP_GLOBAL_PER_MINUTE: "600"
+    volumes:
+      - geoip_data:/geoip:ro
+    networks: [backend]
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 32
+    mem_limit: 128m
+    restart: unless-stopped
+
+  geoip-update:
+    profiles: [public]
+    user: "0:0"
+    build:
+      context: ./deploy/policy
+    command: ["python", "/srv/update_geoip.py", "--loop"]
+    volumes:
+      - geoip_data:/geoip
+    networks: [egress]
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 32
+    mem_limit: 128m
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    ports:
+      - "${MCP_HTTPS_BIND:-127.0.0.1}:${MCP_HTTPS_PORT:-8443}:443"
+    volumes:
+      - ${MCP_CADDYFILE:-./deploy/Caddyfile.lan}:/etc/caddy/Caddyfile:ro
+      - ./deploy/site:/srv/site:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [mcp, policy]
+    networks: [backend, egress]
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 64
+    mem_limit: 256m
+    restart: unless-stopped
+
+networks:
+  backend:
+    internal: true
+  egress: {}
+
+volumes:
+  geoip_data: {}
+  caddy_data: {}
+  caddy_config: {}

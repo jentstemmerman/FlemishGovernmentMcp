@@ -9,3 +9,10 @@ dist/
 
 beneficiary_enrichment.sqlite3
 .research-state/
+
+# Local deployment settings and runtime data
+*.env
+.env.*
+!.env.example
+*.mmdb
+/deploy/secrets/
