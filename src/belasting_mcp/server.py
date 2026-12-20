@@ -1,11 +1,14 @@
 """MCP server for official Belgian tax information."""
 
 import asyncio
+from collections import deque
+from ipaddress import ip_address
+from time import monotonic
 import os
 import hmac
 from typing import Annotated
 
-from mcp.server.mcpserver import MCPServer
+from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import BaseModel, Field
@@ -71,7 +74,8 @@ class SubsidySearchResponse(BaseModel):
 ## @details Echoing the SQL and tables makes generated answers auditable.
 class SubsidySqlQuery(BaseModel):
     sql: str
-    limit: int
+    limit: int | None
+    next_cursor: str | None
     row_count: int
     truncated: bool
     tables: list[str]
@@ -136,13 +140,12 @@ class SubsidyResearchResponse(BaseModel):
     uncertainty: str
 
 
-## @brief Adapt the source lookup to the MCP tool contract.
+## @brief Look up tax brackets for local Python callers.
 ## @details The lookup runs off the asyncio event loop because it performs
 ## blocking HTTP work. Expected source and year errors become MCP tool errors,
 ## while valid values retain their official source URL and structured fields.
 ## @param income_year Year in which the income was earned.
 ## @return Federal brackets, tax-free amount, assessment year, and source URL.
-@mcp.tool(structured_output=True)
 async def get_income_tax_brackets(
     income_year: Annotated[int, Field(strict=True)],
 ) -> dict[str, int | str | list[dict[str, int | float | None]]]:
@@ -187,23 +190,49 @@ async def search_subsidy_register(
         raise ToolError(str(error)) from error
 
 
+# Caddy overwrites X-Client-IP on the isolated Compose network. Only enable
+# this setting behind that proxy. The single event loop updates the window
+# synchronously, before handing work to a worker thread.
+_sql_window: deque[tuple[float, str]] = deque()
+
+
+def _check_sql_quota(peer: str, maximum: int) -> None:
+    address = str(ip_address(peer))
+    now = monotonic()
+    while _sql_window and _sql_window[0][0] <= now - 60:
+        _sql_window.popleft()
+    if len(_sql_window) >= 600 or sum(ip == address for _, ip in _sql_window) >= maximum:
+        raise ToolError("SQL request limit reached. Try again in one minute.")
+    _sql_window.append((now, address))
+
+
 ## @brief Allow model-composed cross-year analysis of the local CSV releases.
-## @details The SQLite authorizer restricts reads and bounds the returned rows.
+## @details The SQLite authorizer restricts reads and limits response size.
 @mcp.tool(structured_output=True)
 async def query_subsidy_register(
     sql: Annotated[str, Field(min_length=1, max_length=10_000)],
-    limit: Annotated[int, Field(default=50, strict=True, ge=1, le=100)] = 50,
+    limit: Annotated[int | None, Field(ge=1, strict=True)] = None,
+    cursor: Annotated[str | None, Field(max_length=84)] = None,
+    ctx: Context = None,
 ) -> SubsidySqlResponse:
-    """Query subsidies and dataset_releases with one read-only SELECT; maximum 100 rows."""
+    """Read subsidies and dataset_releases with one SELECT. Use a unique ORDER BY
+    (e.g. year, source_row_number). Repeat identical SQL with query.next_cursor
+    as cursor until null. Optional limit sets a smaller page size.
+    """
     try:
-        return await asyncio.to_thread(query_subsidies, sql, limit)
+        quota = os.getenv("BELASTING_MCP_SQL_PER_MINUTE")
+        if quota is not None and os.getenv("BELASTING_MCP_TRANSPORT") == "streamable-http":
+            headers = ctx.headers if ctx else None
+            if not headers or not headers.get("x-client-ip"):
+                raise ToolError("Missing client address from reverse proxy.")
+            _check_sql_quota(headers["x-client-ip"], int(quota))
+        return await asyncio.to_thread(query_subsidies, sql, limit, cursor=cursor)
     except ValueError as error:
         raise ToolError(str(error)) from error
 
 
-## @brief Offer external recipient research only when explicitly called by the client.
+## @brief Run recipient research on explicit request from Python.
 ## @details The provider contract accepts JSON APIs and never scrapes search result pages.
-@mcp.tool(structured_output=True)
 async def research_subsidy_recipient(
     kbo_number: Annotated[str | None, Field(default=None, max_length=32)] = None,
     name: Annotated[str | None, Field(default=None, max_length=200)] = None,
@@ -259,7 +288,6 @@ class EnrichmentStatusResponse(BaseModel):
 
 ## @brief Expose persisted discovery state without inferring claims.
 ## @details Bounded history gives clients a traceable view of each KBO refresh.
-@mcp.tool(structured_output=True)
 async def inspect_beneficiary_enrichment(
     kbo_number: Annotated[str, Field(min_length=1, max_length=32)],
 ) -> BeneficiaryEnrichmentResponse:
@@ -271,9 +299,8 @@ async def inspect_beneficiary_enrichment(
         raise ToolError(str(error)) from error
 
 
-## @brief Make background progress observable to MCP clients.
+## @brief Read background job counts for local monitoring.
 ## @details Counts allow operators to spot a stalled or failing source API.
-@mcp.tool(structured_output=True)
 async def get_enrichment_status() -> EnrichmentStatusResponse:
     """Return beneficiary and research job counts."""
     store = EnrichmentStore(EnrichmentConfig().path)
@@ -289,15 +316,13 @@ def _authorize_write(token: str) -> None:
 
 
 ## @brief Persist a manually supplied profile and retain its previous versions.
-@mcp.tool(structured_output=True)
 async def save_beneficiary_profile(profile: ProfileInput, write_token: str) -> ProfileRecord:
     """Save a validated beneficiary profile. Requires BELASTING_MCP_WRITE_TOKEN."""
     _authorize_write(write_token)
     return ProfileStore().save(profile)
 
 
-## @brief Let clients review the current profile and prior submissions.
-@mcp.tool(structured_output=True)
+## @brief Read the current profile and prior submissions locally.
 async def inspect_beneficiary_profile(kbo_number: str) -> ProfileInspection:
     """Inspect manual profile data and up to 100 previous versions by KBO number."""
     try:
@@ -308,7 +333,6 @@ async def inspect_beneficiary_profile(kbo_number: str) -> ProfileInspection:
 
 ## @brief Show all current entity functions linked by an explicit person reference.
 ## @details Only the latest submitted profile for each KBO contributes roles.
-@mcp.tool(structured_output=True)
 async def inspect_person_roles(person_id: str) -> PersonRolesInspection:
     """Inspect a person's current functions across entity profiles."""
     try:

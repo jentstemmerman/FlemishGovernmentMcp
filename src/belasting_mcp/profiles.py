@@ -16,7 +16,7 @@ class BoardMember(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(min_length=1, max_length=200)
-    role: str = Field(min_length=1, max_length=100)
+    role: str = Field(min_length=1, max_length=500)
 
 
 ## @brief Identify a person across entity profiles without guessing identity from names.
@@ -32,8 +32,8 @@ class ProfilePerson(BaseModel):
     @classmethod
     def valid_functions(cls, values: list[str]) -> list[str]:
         normalized = [value.strip() for value in values]
-        if any(not value or len(value) > 100 for value in normalized):
-            raise ValueError("functions must contain 1 to 100 characters")
+        if any(not value or len(value) > 500 for value in normalized):
+            raise ValueError("functions must contain 1 to 500 characters")
         if len({value.casefold() for value in normalized}) != len(normalized):
             raise ValueError("functions must be unique for each person and entity")
         return normalized
@@ -48,8 +48,8 @@ class ProfileInput(BaseModel):
     owner: str | None = Field(default=None, max_length=200)
     director: str | None = Field(default=None, max_length=200)
     ceo: str | None = Field(default=None, max_length=200)
-    board_members: list[BoardMember] = Field(default_factory=list, max_length=100)
-    people: list[ProfilePerson] = Field(default_factory=list, max_length=100)
+    board_members: list[BoardMember] = Field(default_factory=list, max_length=500)
+    people: list[ProfilePerson] = Field(default_factory=list, max_length=500)
     website: str | None = None
     notes: str | None = Field(default=None, max_length=10000)
     source_urls: list[str] = Field(default_factory=list, max_length=100)

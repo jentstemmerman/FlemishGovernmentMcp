@@ -2,7 +2,10 @@
 
 import csv
 import hashlib
+import hmac
+import json
 import math
+import secrets
 import re
 import sqlite3
 from importlib.resources import files
@@ -27,9 +30,10 @@ _FIELDS = (
 )
 _FUNCTIONS = {"abs", "avg", "coalesce", "count", "ifnull", "length", "lower", "max", "min",
               "nullif", "round", "substr", "sum", "total", "trim", "upper"}
-_MAX_RESULTS = 100
+_PAGE_BYTES = 1_000_000
 _MAX_SQL_LENGTH = 10_000
-_MAX_QUERY_SECONDS = 5
+_MAX_QUERY_SECONDS = 3
+_process_key = secrets.token_bytes(32)
 _store_lock = Lock()
 _default_store = None
 
@@ -148,6 +152,12 @@ def _result_rows(columns: list[str], fetched: list[tuple]) -> list[dict]:
     return [dict(zip(columns, row)) for row in fetched]
 
 
+def _response_cost(value: dict) -> int:
+    """Conservatively count structured JSON plus escaped, indented MCP text."""
+    text = json.dumps(value, indent=2)
+    return len(text) + len(json.dumps(text)) + 16 * (text.count("\n") + 1)
+
+
 ## @brief Hold an immutable snapshot of imported releases for safe repeated queries.
 ## @details In-memory SQLite avoids an unmanaged database file with unclear freshness.
 class SubsidyStore:
@@ -161,7 +171,15 @@ class SubsidyStore:
             with self._connection:
                 for source in discover_csvs(import_path):
                     _import_csv(self._connection, source)
+            # Reopening an identical explicit import should preserve paging in this process.
+            snapshot = self._connection.execute(
+                "SELECT source_file, sha256 FROM dataset_releases ORDER BY year"
+            ).fetchall()
+            self._cursor_key = hmac.digest(_process_key, json.dumps(snapshot).encode(), "sha256")
             self._connection.execute("PRAGMA query_only = ON")
+            self._connection.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, _PAGE_BYTES)
+            self._connection.setlimit(sqlite3.SQLITE_LIMIT_COLUMN, 100)
+            self._connection.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, 0)
         except Exception:
             self._connection.close()
             raise
@@ -170,18 +188,31 @@ class SubsidyStore:
         """Release the snapshot when an explicit import is no longer needed."""
         self._connection.close()
 
-    ## @brief Execute model SQL only within the approved read boundary.
-    ## @details Validation and a row cap prevent accidental mutation or oversized replies.
-    def query(self, sql: str, limit: int = 50) -> dict:
-        """Run bounded analytics without giving model SQL access to SQLite internals."""
+    def _cursor(self, sql: str, offset: int) -> str:
+        message = f"{offset}:{sql}".encode()
+        return f"{offset}." + hmac.digest(self._cursor_key, message, "sha256").hex()
+
+    def query(self, sql: str, limit: int | None = None, cursor: str | None = None) -> dict:
+        """Run one read-only page against this immutable snapshot."""
         if not isinstance(sql, str) or len(sql) > _MAX_SQL_LENGTH or not re.match(r"\s*(SELECT|WITH)\b", sql, re.I):
             raise ValueError("Query must be a single SELECT statement.")
-        if type(limit) is not int or not 1 <= limit <= _MAX_RESULTS:
-            raise ValueError(f"limit must be between 1 and {_MAX_RESULTS}.")
-        with self._lock:
-            return self._run_query(sql, limit)
+        if limit is not None and (type(limit) is not int or limit < 1):
+            raise ValueError("limit must be a positive integer.")
+        offset = 0
+        if cursor is not None:
+            if not isinstance(cursor, str) or not re.fullmatch(r"[0-9]{1,19}\.[a-f0-9]{64}", cursor):
+                raise ValueError("Invalid cursor.")
+            offset = int(cursor.split(".")[0])
+            if not hmac.compare_digest(cursor, self._cursor(sql, offset)):
+                raise ValueError("Invalid or expired cursor. Restart the query.")
+        if not self._lock.acquire(blocking=False):
+            raise ValueError("Another SQL query is running. Please retry later.")
+        try:
+            return self._run_query(sql, limit, offset)
+        finally:
+            self._lock.release()
 
-    def _run_query(self, sql: str, limit: int) -> dict:
+    def _run_query(self, sql: str, limit: int | None, offset: int) -> dict:
         """Apply SQLite's authorizer during prepare and execution to enforce read scope."""
         connection = self._connection
         read_tables = set()
@@ -205,35 +236,55 @@ class SubsidyStore:
             if not read_tables:
                 raise ValueError("Query must read an approved subsidy table.")
             columns = _column_names(cursor.description)
-            fetched = cursor.fetchmany(limit + 1)
             query_tables = sorted(read_tables)
-            rows = _result_rows(columns, fetched[:limit])
             releases = [dict(zip(("year", "version", "source_file", "sha256", "record_count"), row))
                         for row in connection.execute("SELECT * FROM dataset_releases ORDER BY year")]
+            rows = []
+            query = {"sql": sql, "limit": limit, "row_count": 0, "truncated": False,
+                     "next_cursor": None, "tables": query_tables}
+            result = {"query": query, "columns": columns, "rows": rows, "datasets": releases}
+            # Reserve space for MCP framing, the cursor and both text and structured output.
+            remaining = _PAGE_BYTES - 4096 - _response_cost(result)
+            if remaining <= 0:
+                raise ValueError("Query metadata exceeds the response budget.")
+            for index, record in enumerate(cursor):
+                if monotonic() > deadline:
+                    raise ValueError("Query exceeded its execution budget.")
+                if index < offset:
+                    continue
+                if limit is None or len(rows) < limit:
+                    row = _result_rows(columns, [record])[0]
+                    remaining -= _response_cost(row)
+                    if remaining >= 0:
+                        rows.append(row)
+                        continue
+                    if not rows:
+                        raise ValueError("A single row exceeds the response budget.")
+                query.update(truncated=True, next_cursor=self._cursor(sql, index))
+                break
+            query["row_count"] = len(rows)
+            return result
         except sqlite3.Error as error:
             raise ValueError(f"Invalid or disallowed SELECT: {error}") from error
         finally:
             connection.set_progress_handler(None, 0)
             connection.set_authorizer(None)
-        return {"query": {"sql": sql, "limit": limit, "row_count": min(len(fetched), limit),
-                          "truncated": len(fetched) > limit, "tables": query_tables},
-                "columns": columns, "rows": rows,
-                "datasets": releases}
 
 
 ## @brief Share the packaged snapshot across tool calls.
 ## @details Reuse avoids reparsing hundreds of thousands of CSV rows per request.
-def query_subsidies(sql: str, limit: int = 50, import_path: str | Path | None = None) -> dict:
+def query_subsidies(sql: str, limit: int | None = None, import_path: str | Path | None = None,
+                    *, cursor: str | None = None) -> dict:
     """Reuse the packaged snapshot so repeated MCP calls do not reparse four large CSVs."""
     global _default_store
     if import_path is not None:
         store = SubsidyStore(import_path)
         try:
-            return store.query(sql, limit)
+            return store.query(sql, limit, cursor)
         finally:
             store.close()
     with _store_lock:
         if _default_store is None:
             _default_store = SubsidyStore()
         store = _default_store
-    return store.query(sql, limit)
+    return store.query(sql, limit, cursor)
