@@ -1,0 +1,45 @@
+{
+    auto_https disable_redirects
+    admin off
+}
+
+subsidiemcp.duckdns.org {
+    tls internal
+    @mcp path /mcp /mcp/
+    handle @mcp {
+        request_body {
+            max_size 64KB
+        }
+        forward_auth policy:8080 {
+            uri /check
+            header_up X-Client-IP {remote_host}
+            header_up X-Geo-Mode lan
+        }
+        reverse_proxy mcp:8000 {
+            header_up Host mcp:8000
+            header_up X-Client-IP {remote_host}
+        }
+    }
+    @landing {
+        method GET HEAD
+        path / /site.css /site.js /town.svg
+    }
+    handle @landing {
+        forward_auth policy:8080 {
+            uri /check
+            header_up X-Client-IP {remote_host}
+            header_up X-Geo-Mode lan
+        }
+        header {
+            Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+            X-Content-Type-Options nosniff
+            Referrer-Policy no-referrer
+            Cache-Control "no-cache"
+        }
+        root * /srv/site
+        file_server
+    }
+    handle {
+        respond 404
+    }
+}

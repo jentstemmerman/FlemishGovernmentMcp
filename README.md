@@ -15,7 +15,7 @@ network. The public profile also runs GeoIP updates. Keep the MCP port
 internal because SQL quotas use the client address supplied by Caddy.
 Keep `deploy/public.env` outside Git. Check the configuration locally with
 `docker compose config --quiet` and
-`docker compose --profile public config --quiet`.
+`docker compose --env-file deploy/public.env.example --profile public config --quiet`.
 These checks do not verify bind mounts. Before launching, confirm that
 the selected Caddyfile and `deploy/site/` exist and that the host settings
 match the intended deployment. The default HTTPS binding is loopback

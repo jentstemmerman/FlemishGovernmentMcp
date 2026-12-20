@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SubsidieMCP · Flemish subsidy register</title>
+<meta name="description" content="Connect your AI assistant to the Flemish subsidy register. Search recipients and analyse public funding from 2022 to 2025.">
+<link rel="stylesheet" href="site.css">
+<script defer src="site.js"></script>
+</head>
+<body>
+<header><a href="/" class="brand"><svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#115446"/><path d="M7 14L18 7L29 14M8 27H28M11 18V23M18 18V23M25 18V23" fill="none" stroke="#dcf49a" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>SubsidieMCP</a>
+<nav><a href="#tools" data-nl="Tools">Tools</a><a href="#setup" data-nl="Verbinden">Connect</a><button id="lang" aria-label="Nederlands">NL</button></nav></header>
+<main>
+<section class="hero">
+<div><div class="label" data-nl="Vlaams Subsidieregister  ·  2022–2025">Flemish subsidy register  ·  2022–2025</div>
+<h1 data-nl="Waar gaan Vlaamse subsidies naartoe?">Where do Flemish subsidies go?</h1>
+<p class="intro" data-nl="Vraag je AI-assistent wie subsidies ontving, hoeveel er betaald werd en hoe dat per jaar verschilt.">Ask your AI assistant who received public funding, how much was paid and how it changed over time.</p>
+<div class="field"><label for="endpoint" data-nl="MCP-serveradres">MCP server URL</label><div class="copy"><input id="endpoint" readonly value="https://subsidiemcp.duckdns.org/mcp" spellcheck="false"><button id="copy" aria-live="polite" data-nl="Kopieer">Copy URL</button></div></div>
+<small data-nl="Geen account nodig · België, Nederland en ChatGPT">No sign-in · Belgium, the Netherlands and ChatGPT</small></div>
+<img src="town.svg" width="510" height="430" alt="">
+</section>
+<section id="tools"><h2 data-nl="Wat kun je vragen?">What can you ask?</h2>
+<div class="grid">
+<article><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
+<h3 data-nl="Zoek een ontvanger">Find a recipient</h3>
+<p data-nl="Zoek op naam, KBO-nummer, gemeente of postcode.">Search by name, enterprise number, municipality or postal code.</p>
+<blockquote data-nl="“Welke organisaties in Gent ontvingen subsidies? Geef vijf voorbeelden.”">“Which organisations in Ghent received subsidies? Give me five examples.”</blockquote>
+<code>search_subsidy_register</code></article>
+<article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3V21H22M8 15V11M14 15V5M20 15V8"/></svg>
+<h3 data-nl="Vergelijk bedragen">Compare funding</h3>
+<p data-nl="Vergelijk toegekende en betaalde bedragen per jaar met alleen-lezen SQL.">Use read-only SQL to compare amounts awarded and paid across years.</p>
+<blockquote data-nl="“Hoeveel werd er elk jaar uitbetaald aan ontvangers in Antwerpen?”">“How much was paid to recipients in Antwerp each year?”</blockquote>
+<code>query_subsidy_register</code></article>
+</div></section>
+<section id="setup"><h2 data-nl="Verbind je AI-assistent">Connect your AI assistant</h2>
+<ol>
+<li data-nl="Open de instellingen van je AI-app en voeg een externe MCP-server of aangepaste connector toe.">Open your AI app’s settings and add a remote MCP server or custom connector.</li>
+<li data-nl="Plak het serveradres hierboven. Kies Streamable HTTP en geen authenticatie als je die opties ziet.">Paste the server URL above. Choose Streamable HTTP and no authentication if prompted.</li>
+<li data-nl="Activeer SubsidieMCP in een gesprek en probeer een van de voorbeeldvragen.">Enable SubsidieMCP in a chat and try one of the example questions.</li>
+</ol>
+<details><summary data-nl="Waarom kan mijn AI-app geen verbinding maken?">Why can’t my AI app connect?</summary><p data-nl="De website en rechtstreekse verbindingen vereisen een Belgisch of Nederlands IP-adres. Voor de MCP-server zijn ook de door OpenAI gepubliceerde ChatGPT-connectoradressen wereldwijd toegestaan. Andere AI-apps kunnen via een server in een ander land verbinding maken en worden dan mogelijk geblokkeerd.">The website and direct connections require a Belgian or Dutch IP address. The MCP server also accepts OpenAI’s published ChatGPT connector addresses worldwide. Other AI apps may connect through servers in a blocked country.</p></details>
+<details><summary data-nl="Waarom zie ik ‘ping’ in mijn browser?">Why do I see “ping” in my browser?</summary><p data-nl="Het adres met /mcp is bedoeld voor je AI-app. De pingberichten houden de verbinding open.">The URL ending in /mcp is for your AI app. Ping messages keep the connection open.</p></details>
+</section>
+</main>
+<footer><div><strong data-nl="398.588 records · 2022–2025">398,588 records · 2022–2025</strong><p data-nl="Onafhankelijk project met een momentopname van het register.">Independent project using a snapshot of the register.</p></div><div><a href="https://www.vlaanderen.be/uw-overheid/subsidieregister" data-nl="Bron: Vlaams Subsidieregister ↗">Source: Flemish subsidy register ↗</a><a href="https://db-ip.com/">IP Geolocation by DB-IP ↗</a></div></footer>
+</body></html>
